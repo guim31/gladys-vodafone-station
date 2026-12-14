@@ -505,14 +505,14 @@ export class StationClient {
   /** The CSRF token of a Technicolor restart: init_page, else any page that gives one. */
   async technicolorToken() {
     for (const path of ['api/v1/session/init_page', 'api/v1/wifi/1/SSIDEnable']) {
-      // A page this firmware lacks is skipped; a box that does not answer
-      // (or a session that ended) stops the restart here.
-      const doc = await this.page(path).catch((err) => {
-        if (err instanceof BoxError && err.kind === ERROR_KINDS.PROTOCOL) {
-          return null;
-        }
-        throw err;
-      });
+      // A box that does not answer, or a session that ended (401, redirect),
+      // stops the restart here; a page without a token (missing on this
+      // firmware, or an error answer) is skipped.
+      const response = await this.send('GET', path);
+      if (response.status === 401 || isRedirect(response.status)) {
+        throw new NeedsSession(response.where);
+      }
+      const doc = response.status === 200 ? parseJson(response.body) : undefined;
       if (typeof doc?.token === 'string' && doc.token) {
         return doc.token;
       }
