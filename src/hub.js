@@ -786,7 +786,7 @@ export class VodafoneHub {
       if (!(err instanceof BoxError)) {
         throw err;
       }
-      // applyFailure logs it once.
+      logger.info(`${this.label()}: restart failed (${err.kind})`);
       await this.applyFailure(err);
       throw new ActionFailure(errorMessage(err.kind));
     }

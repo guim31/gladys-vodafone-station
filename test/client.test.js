@@ -251,3 +251,25 @@ test('Technicolor: our own session left open by a timeout is closed, not taken f
   await client(busy).read();
   await assert.rejects(client(busy).read(), (err) => err.kind === ERROR_KINDS.BUSY);
 });
+
+test('Technicolor: a token page answering an error does not stop the restart', async () => {
+  const station = new FakeStation({ variant: 'technicolor', password: PASSWORD });
+  station.restartGoesDown = false;
+  const c = client(station);
+  await c.read();
+  // init_page answers an error; SSIDEnable gives the token (aiovodafone's page).
+  const handle = station.technicolor.bind(station);
+  station.technicolor = (method, path, ...rest) => {
+    const json = (doc) => ({ status: 200, headers: {}, body: JSON.stringify(doc) });
+    if (path === '/api/v1/session/init_page') {
+      station.restartToken = 'tok-ssid';
+      return json({ error: 'error', message: 'MSG_NOT_HERE' });
+    }
+    if (path === '/api/v1/wifi/1/SSIDEnable') {
+      return json({ error: 'ok', token: station.restartToken });
+    }
+    return handle(method, path, ...rest);
+  };
+  await c.restart();
+  assert.equal(station.restarts, 1, 'the token of the fallback page was used');
+});
