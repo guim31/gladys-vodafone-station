@@ -1,0 +1,12 @@
+{
+  "error": "ok",
+  "message": "all values retrieved",
+  "data": {
+    "ModelName": "CGA4233VDF",
+    "firmwareversion": "01.02.068.13.EURO.PC20",
+    "internetipv4": "198.51.100.7",
+    "DeviceMode": "Ipv4",
+    "LanMode": "router",
+    "AFTR": ""
+  }
+}

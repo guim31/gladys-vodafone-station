@@ -1,0 +1,14 @@
+{
+  "error": "ok",
+  "message": "all values retrieved",
+  "data": {
+    "serialnumber": "TC0000000001",
+    "firmwareversion": "01.02.068.13.EURO.PC20",
+    "hardwaretype": "CGA4233VDF",
+    "uptime": "356400",
+    "WANStatus": "Up",
+    "CMStatus": "OPERATIONAL",
+    "LanMode": "router",
+    "DeviceMode": "Ipv4"
+  }
+}

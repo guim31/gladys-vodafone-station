@@ -1,0 +1,59 @@
+[
+  {
+    "sys_serial_number": "m000000001"
+  },
+  {
+    "sys_firmware_version": "XF6_4.0.05.04"
+  },
+  {
+    "sys_bootloader_version": "0220"
+  },
+  {
+    "sys_hardware_version": "RHG3006 v1"
+  },
+  {
+    "omci_software_version": "\t\t1.0.0.1_41032\t\t\n"
+  },
+  {
+    "sys_uptime": "12:16:41"
+  },
+  {
+    "sys_cpu_usage": "97%"
+  },
+  {
+    "sys_reboot_cause": "Web Reboot"
+  },
+  {
+    "sys_memory_usage": "51.94%"
+  },
+  {
+    "sys_wireless_driver_version": "17.10.188.75;17.10.188.75"
+  },
+  {
+    "sys_wireless_driver_version_5g": "17.10.188.75;17.10.188.75"
+  },
+  {
+    "vf_internet_key_online_since": ""
+  },
+  {
+    "vf_internet_key_ip_addr": "0.0.0.0"
+  },
+  {
+    "vf_internet_key_system": "0.0.0.0"
+  },
+  {
+    "vf_internet_key_mode": "Auto"
+  },
+  {
+    "sys_voip_version": "v02.01.00_01.13a\n"
+  },
+  {
+    "sys_date_time": "20.10.2024 | 03:44 pm"
+  },
+  {
+    "sys_build_time": "Sun Jun 23 17:55:49 CST 2024\n"
+  },
+  {
+    "sys_model_name": "RHG3006"
+  }
+]

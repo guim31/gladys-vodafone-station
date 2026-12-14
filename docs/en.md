@@ -1,61 +1,153 @@
-# Demo Devices Template
+# Vodafone Station
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Follow your **Vodafone Station** in Gladys Assistant: who is at home, the state of Internet, the
+devices connected, an alert when a device never seen before joins your network, and the restart of
+the box from a scene. Everything stays on your local network: the integration reads the web
+interface of the box, as your browser does, without any cloud.
 
-## What you get
+Developed without the hardware: feedback welcome, on
+[the issues of the project](https://github.com/guim31/gladys-vodafone-station/issues). This
+integration is not affiliated with Vodafone.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Overview
+
+- **Presence**: each device you choose (a phone, a laptop, a wired NAS) becomes a presence sensor,
+  present while the Vodafone Station lists it as connected, on its Wi-Fi or on a cable.
+- **The box**: Internet connected, how long the box has been running, the devices connected, the
+  firmware.
+- **New devices**: a scene trigger when the box lists a device it had not listed before.
+- **Scenes**: a followed device arrived or left, a new device, Internet down and restored; an action
+  that reads the box at once, and one that restarts it.
+- **Widgets**: the Vodafone Station, and the devices at home.
+
+## Requirements
+
+- A **Vodafone Station** with a **Sercomm** web interface (Vodafone Station Revolution, Power
+  Station, Wi-Fi 6 Station, on DSL or fibre, mostly in Italy, Spain and Portugal) or a
+  **Technicolor** one (the cable stations, such as the CGA4233 in Germany). The UltraHub and the
+  Homeware stations are not supported yet.
+- The **user name** and **password** of the web interface, often printed on the label of the box.
+- Gladys Assistant 5.1 or later, on the same local network as the box.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- **Vodafone Station address**: `192.168.1.1` (default), `192.168.0.1` on the cable stations, or
+  the address of your box, with `:port` if needed. HTTPS is tried first (with the self-signed
+  certificate of the box, accepted as your browser is told to), then HTTP. Type `https://` or
+  `http://` to force one.
+- **User name**: `admin` on most stations (default), `vodafone` on some.
+- **Password**: the password of the web interface. Every reading needs it.
+- **Web interface**: Automatic (default), Sercomm or Technicolor. Automatic asks the box which one it
+  is.
+- **Refresh interval**: 30 seconds to 5 minutes (1 minute by default).
+- **Departure delay (minutes)**: a device no longer seen counts as away only after this delay (5
+  minutes by default, 0 to 60).
+- **Language of the names**: language of the device and feature names (French by default), fixed
+  when a device is added to Gladys.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Devices
 
-## Actions
+Open the **Discovery** tab of the integration: the Vodafone Station comes first, then the devices it
+knows, followed ones first, then the named ones, then the most recently seen (250 at most).
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+### The Vodafone Station
 
-## Scenes
+Named after its model ("Vodafone Station (RHG3006)"), with the features the box exposes:
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature            | Meaning                                     |
+| ------------------ | ------------------------------------------- |
+| Internet connected | 1 while the box is online                   |
+| Box running for    | hours since the box started                 |
+| Connected devices  | devices connected to the box (Wi-Fi, cable) |
+| Firmware version   | the software version of the box             |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+On a Sercomm station, Internet is connected while the box has an Internet address (on the line or
+on the Vodafone Internet Key backup). On a Technicolor one, it follows the WAN status the box gives.
+No feature is controllable.
 
-## Dashboard
+### Network devices (presence)
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+Each device you add gets one feature, **Presence**: 1 while the Vodafone Station lists it as
+connected, 0 once it has not been seen for the departure delay. A phone in sleep mode drops off the
+Wi-Fi for a few minutes: keep a delay of a few minutes. When the box cannot be read, the presences
+do not change.
+
+## Widgets
+
+- **Vodafone Station**: devices connected, the state of Internet, the time since the box started
+  and the firmware. Settings: Show the devices connected, Show uptime and firmware. There is no
+  restart button: one tap on a dashboard must not cut the Internet of the home.
+- **Devices at home**: the followed devices with the name you gave them in Gladys, present first,
+  and since when an away device left. Setting: all followed devices, or present devices only.
+
+## Scene triggers
+
+- **A followed device arrived**: one of the devices added to Gladys is connected again. Variables:
+  device, device name, MAC address, IP address.
+- **A followed device left**: one of the devices added to Gladys has not been seen for the
+  departure delay. Same variables.
+- **A new device joined the network**: the box lists a device it had not listed since the start of
+  the integration (a visitor, an unknown device). Variables: device name, MAC address, IP address.
+- **Internet down**: the Vodafone Station goes offline.
+- **Internet restored**: the Vodafone Station is online again. Variable: outage length (minutes).
+
+No event fires on the first reading after a start, only on a change.
+
+## Scene actions
+
+- **Read the Vodafone Station now**: reads the box at once, and gives the next steps of the scene
+  three values: Internet connected (yes or no), Connected devices, Followed devices present. A box
+  that does not answer shows in red.
+- **Restart the Vodafone Station**: restarts the box. Internet, Wi-Fi and telephone are cut for a few
+  minutes. A refusal shows in red.
+
+## Configuration actions
+
+- **Test the connection**: logs in to the Vodafone Station again and reads it, then shows the model,
+  the web interface, the firmware, Internet and the number of devices. A failure shows in red with
+  its reason.
+
+## Scene examples
+
+- "When **A followed device left** and nobody is present, turn off the lights."
+- "When **A new device joined the network**, send me its name and its MAC address."
+- "When **Internet down**, wait 15 minutes, then **Read the Vodafone Station now**: if Internet is
+  still not connected, **Restart the Vodafone Station**."
+
+## Network use
+
+The integration speaks to the web interface of the box, as your browser does. It logs in once (with
+the password hashed as the web interface does, never sent in clear), keeps the session between
+readings and logs in again when the box ends it. Each reading asks for two or three small pages: the
+devices and the state of the box. After a refused password it waits one hour before trying again:
+the box may lock its logins after a few wrong passwords. Nothing goes to the Internet.
+
+The Vodafone Station allows **one session at a time** on its web interface. When you log in with
+your browser, the integration sees the box busy, waits a few minutes and tries again; it never logs
+you out. If your browser says someone is already logged in, try again a few minutes later, or pick a
+longer refresh interval.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **The Vodafone Station does not answer at this address**: check the address (`192.168.1.1`, or
+  `192.168.0.1` on a cable station).
+- **No Vodafone Station web interface (Sercomm or Technicolor) at this address**: another device
+  answers there, or your station uses another web interface (UltraHub, Homeware), not supported
+  yet. If you chose Sercomm or Technicolor, try Automatic.
+- **User name or password refused by the Vodafone Station**: check them in the web interface. After
+  a refusal the integration waits one hour before trying again; saving the configuration or "Test
+  the connection" tries at once.
+- **Someone is logged in to the web interface**: log out of the web interface in your browser; the
+  integration tries again a few minutes later.
+
+`LOG_LEVEL=debug` shows every reading in the logs of the integration; never the password.
+
+## Limits
+
+- Developed and tested without the hardware, against a simulation of both web interfaces built from
+  the aiovodafone library (credited in the README): to be confirmed on a real box.
+- The Internet state of a Technicolor station depends on the WAN status its firmware gives: a value
+  the integration does not understand leaves the feature out.
+- The presence follows the device list of the box: a phone with a random MAC address per network
+  shows under that address.
+- No Wi-Fi switch, no telephone, no DOCSIS figures; UltraHub and Homeware stations not supported.

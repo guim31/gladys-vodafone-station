@@ -1,0 +1,44 @@
+{
+  "error": "ok",
+  "message": "all values retrieved",
+  "data": {
+    "hostTbl": [
+      {
+        "__id": "1",
+        "physaddress": "AA:AA:AA:AA:AA:01",
+        "ipaddress": "192.0.2.21",
+        "hostname": "phone",
+        "active": "true",
+        "layer1interface": "Device.WiFi.SSID.1",
+        "type": "smartphone"
+      },
+      {
+        "__id": "2",
+        "physaddress": "AA:AA:AA:AA:AA:02",
+        "ipaddress": "192.0.2.22",
+        "hostname": "laptop",
+        "active": "false",
+        "layer1interface": "Device.WiFi.SSID.2",
+        "type": "laptop"
+      },
+      {
+        "__id": "3",
+        "physaddress": "AA:AA:AA:AA:AA:04",
+        "ipaddress": "192.0.2.24",
+        "hostname": "nas",
+        "active": "true",
+        "layer1interface": "Device.Ethernet.Interface.1",
+        "type": "pc"
+      },
+      {
+        "__id": "4",
+        "physaddress": "AA:AA:AA:AA:AA:07",
+        "ipaddress": "",
+        "hostname": "",
+        "active": "true",
+        "layer1interface": "Device.Ethernet.Interface.3",
+        "type": ""
+      }
+    ]
+  }
+}

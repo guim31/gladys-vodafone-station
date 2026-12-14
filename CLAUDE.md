@@ -32,14 +32,22 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/app.js                        registers every SDK handler on the hub (tests drive the same wiring)
+src/hub.js                        the reading timer, presence, scene events, states, status, restart, reports
+src/devices.js                    the Gladys devices (box, network devices) and feature names
+src/presence.js                   presence with a departure delay
+src/vodafone/client.js            client of the web interface: detection, Sercomm and Technicolor logins, pages, restart
+src/vodafone/crypto.js            the password proofs (HMAC-SHA256, challenge, PBKDF2)
+src/vodafone/model.js             what is kept of the pages of the box
+src/vodafone/http.js              the network seam (node:http / node:https)
+src/vodafone/errors.js            error kinds the user can act on
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/texts.js                      texts sent to Gladys (status, errors, report), four languages
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (en/fr mandatory)
+test/helpers/fakeStation.js       a faithful in-memory Vodafone Station (both web interfaces)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
@@ -259,3 +267,42 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Vodafone Station (cette intégration)
+
+- **Deux interfaces web**, comme aiovodafone (bibliothèque de l'intégration HA `vodafone_station`) :
+  **Sercomm** (Vodafone Station Revolution, Power Station, Wi-Fi 6 Station ; Italie, Espagne,
+  Portugal) et **Technicolor** (stations câble, CGA4233 en Allemagne). UltraHub et Homeware, que la
+  bibliothèque gère aussi, ne sont pas pris en charge. Détection : `api/v1/login_conf` avec
+  `data.ModelName` = Technicolor, `login.html` avec `csrf_token` = Sercomm ; HTTPS puis HTTP.
+- **Sercomm** : `?_=<horodatage>&csrf_token=<jeton de login.html>` sur chaque requête ; cookie
+  `login_uid=1`, `POST data/reset.json`, puis `POST data/login.json` (réponse : un chiffre, 1 = ok,
+  2 = quelqu'un d'autre est connecté, 3/4/5/7 = refus). Avec `encryption_key` : HMAC-SHA256(clé,
+  hex(HMAC-SHA256("$1$SERCOMM$", valeur))) sur l'utilisateur puis, en cas de refus, utilisateur en
+  clair : **un mauvais mot de passe compte donc deux échecs**. Sans clé : SHA-256(mot de passe +
+  `challenge`). Session expirée : 302 vers `/login.html` (ou 401, ou une page HTML). Pas de page de
+  déconnexion. Pages en `text/html` contenant du JSON, objet ou liste d'objets à une clé.
+- **Technicolor** : `seeksalthash` donne `salt` et `saltwebui`, preuve = PBKDF2-SHA256(1000) tronqué à
+  32 caractères hex, deux fois ; puis `GET api/v1/session/menu` obligatoire. `MSG_LOGIN_150` = déjà
+  connecté. Redémarrage : jeton `X-CSRF-Token` de `api/v1/session/init_page`.
+- **Une seule session web à la fois** : la session est gardée entre deux relevés ; « déjà connecté »
+  → erreur `busy`, nouvel essai 5 min plus tard, **jamais de déconnexion forcée** de l'utilisateur.
+  Mot de passe refusé : rien avant une heure, sauf configuration enregistrée ou « Tester la
+  connexion ».
+- **Seule écriture** : le redémarrage, action de scène `restart_box`, sans bouton de widget (un appui
+  ne doit pas couper Internet). Une connexion coupée (ECONNRESET, ETIMEDOUT) pendant la requête de
+  redémarrage vaut succès ; un refus de connexion, non. Après un redémarrage, la reprise ne fait
+  partir personne et ne crée pas de « nouvel appareil ».
+- **Internet** : Sercomm, à 1 tant qu'une adresse IPv4 valable figure dans `inter_ip_address`,
+  `wan_ip4_addr` ou `vf_internet_key_ip_addr` ; Technicolor, d'après `WANStatus` / `CMStatus` /
+  `operational` (valeurs devinées : up/true/operational… ; une valeur inconnue laisse la
+  fonctionnalité de côté). À confirmer sur une vraie box.
+- **Fixtures** : celle de HA (`get_sensor_data.json`, Sercomm RHG3006) répartie entre `user_data` et
+  `statussupportstatus`, anonymisée ; les listes d'appareils Sercomm et les réponses Technicolor sont
+  reconstruites d'après le code d'aiovodafone et de vodafone-station-cli, pas capturées.
+- **Relecture du 14/12** : un port HTTPS filtré (timeout) bascule sur HTTP comme aiovodafone ; le
+  redémarrage lit d'abord une page de session (jamais envoyé à une box muette ni sur une session
+  morte) et ne vaut succès sur coupure que si la socket était connectée (`afterConnect`) ; après un
+  timeout, les cookies sont gardés, et sur Technicolor la reconnexion ferme d'abord notre propre
+  session (sinon la box la prend pour celle d'un autre : `MSG_LOGIN_150`).
+- Pas de `countries` (box vendue dans plusieurs pays), donc `gladys_version >=5.1.0`.
