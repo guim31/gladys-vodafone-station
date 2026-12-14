@@ -26,7 +26,7 @@ export class BoxError extends Error {
    * @param {string} message safe to log
    * @param {object} [extra] { code, afterPassword }
    */
-  constructor(kind, message, { code = null, afterPassword = false } = {}) {
+  constructor(kind, message, { code = null, afterPassword = false, afterConnect = false } = {}) {
     super(message);
     this.name = 'BoxError';
     this.kind = kind;
@@ -34,6 +34,8 @@ export class BoxError extends Error {
     this.code = code;
     // The password was sent before the failure: do not send it again at once.
     this.afterPassword = afterPassword;
+    // The socket had reached the box when the network failed.
+    this.afterConnect = afterConnect;
   }
 }
 
@@ -61,8 +63,12 @@ export function networkError(err, where) {
     return err;
   }
   const code = err?.code ?? '';
+  const afterConnect = err?.afterConnect === true;
   if (UNREACHABLE_CODES.has(code)) {
-    return new BoxError(ERROR_KINDS.UNREACHABLE, `${where}: no answer (${code})`, { code });
+    return new BoxError(ERROR_KINDS.UNREACHABLE, `${where}: no answer (${code})`, {
+      code,
+      afterConnect,
+    });
   }
   if (/^HPE_/.test(code) || /^ERR_SSL|^EPROTO$/.test(code)) {
     return new BoxError(ERROR_KINDS.NOT_BOX, `${where}: not an HTTP answer (${code})`, {
@@ -72,6 +78,6 @@ export function networkError(err, where) {
   return new BoxError(
     ERROR_KINDS.UNREACHABLE,
     `${where}: ${code || err?.message || 'connection failed'}`,
-    { code: code || null },
+    { code: code || null, afterConnect },
   );
 }

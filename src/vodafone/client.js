@@ -52,9 +52,6 @@ export const VARIANTS = Object.freeze({
   TECHNICOLOR: 'technicolor',
 });
 
-// Socket errors after which the other scheme is tried during the detection.
-const FALLBACK_CODES = /^(ECONNREFUSED|ECONNRESET|EPROTO|ERR_SSL.*|HPE_.*)$/;
-
 // Socket errors of a box that took the restart and went down at once.
 const RESTART_DROPS = new Set(['ECONNRESET', 'ETIMEDOUT', 'ECONNABORTED']);
 
@@ -140,8 +137,11 @@ export class StationClient {
 
   url(path, scheme = this.scheme, query = true) {
     const base = `${scheme}://${this.hostPart}/${path}`;
-    // Both interfaces send these with every request (aiovodafone does too).
-    return query ? `${base}?_=${this.now()}&csrf_token=${encodeURIComponent(this.csrf)}` : base;
+    // Both interfaces send these with every request (aiovodafone does too,
+    // the time in seconds).
+    return query
+      ? `${base}?_=${Math.floor(this.now() / 1000)}&csrf_token=${encodeURIComponent(this.csrf)}`
+      : base;
   }
 
   /** One HTTP exchange; keeps the cookies the box sets. */
@@ -195,11 +195,8 @@ export class StationClient {
             throw err;
           }
           lastError = err;
-          // A timeout: the box may be slow, not on the other scheme.
-          if (err.kind === ERROR_KINDS.UNREACHABLE && !FALLBACK_CODES.test(err.code ?? '')) {
-            throw err;
-          }
-          // Refused, or no TLS / no HTTP on this scheme: try the other one.
+          // Refused, dropped (a filtered port times out), or no TLS / no HTTP
+          // on this scheme: try the other one, as aiovodafone does.
           break;
         }
       }
@@ -243,6 +240,12 @@ export class StationClient {
 
   async login() {
     await this.detect();
+    if (this.variant === VARIANTS.TECHNICOLOR && this.cookies.size > 0) {
+      // Our own session may still live on the box (a reading timed out): it
+      // allows one session, and would take ours for someone else's. Only
+      // our cookies are sent: nobody else is logged out.
+      await this.send('POST', 'api/v1/session/logout', { fields: {} }).catch(() => {});
+    }
     this.forget();
     if (this.variant === VARIANTS.SERCOMM) {
       await this.sercommLogin();
@@ -402,10 +405,8 @@ export class StationClient {
       return await fn();
     } catch (err) {
       if (!(err instanceof NeedsSession)) {
-        if (err instanceof BoxError && err.kind === ERROR_KINDS.UNREACHABLE) {
-          // A box that restarts forgets the session.
-          this.forget();
-        }
+        // The cookies are kept: after a timeout the session may still live
+        // on the box (a restarted box answers NeedsSession, then a login).
         throw err;
       }
       await this.login();
@@ -454,27 +455,30 @@ export class StationClient {
   restart() {
     return this.withSession(async () => {
       let response;
+      // A page of the session first: the restart is never sent to a box that
+      // does not answer, nor on a session that ended.
+      let token = null;
+      if (this.variant === VARIANTS.SERCOMM) {
+        await this.page('data/user_data.json');
+      } else {
+        token = await this.technicolorToken();
+      }
       try {
         if (this.variant === VARIANTS.SERCOMM) {
           response = await this.send('POST', 'data/statussupportrestart.json', {
             fields: { restart_device: '1' },
           });
         } else {
-          const init = parseJson((await this.send('GET', 'api/v1/session/init_page')).body);
-          const token = typeof init?.token === 'string' ? init.token : null;
           response = await this.send('POST', 'api/v1/sta_restart', {
             fields: { restart: 'Router,Wifi,VoIP,Dect,MoCA', ui_access: 'reboot_device' },
             headers: token ? { 'x-csrf-token': token } : {},
           });
         }
       } catch (err) {
-        // The restart request left and the box went down before answering
-        // (reset or silence). A refused connection never reached it.
-        if (
-          err instanceof BoxError &&
-          RESTART_DROPS.has(err.code) &&
-          /statussupportrestart|sta_restart/.test(err.message)
-        ) {
+        // The restart request reached the box, which went down before
+        // answering (reset or silence). A failure before the socket
+        // connected never reached it.
+        if (err instanceof BoxError && err.afterConnect && RESTART_DROPS.has(err.code)) {
           this.forget();
           return;
         }
@@ -484,6 +488,10 @@ export class StationClient {
         throw new NeedsSession(response.where);
       }
       const doc = parseJson(response.body);
+      if (response.status === 200 && doc === undefined && this.variant === VARIANTS.SERCOMM) {
+        // An HTML page (the login page): the session had ended.
+        throw new NeedsSession(response.where);
+      }
       if (response.status !== 200 || doc?.error === 'error') {
         throw new BoxError(
           ERROR_KINDS.PROTOCOL,
@@ -492,5 +500,23 @@ export class StationClient {
       }
       this.forget();
     });
+  }
+
+  /** The CSRF token of a Technicolor restart: init_page, else any page that gives one. */
+  async technicolorToken() {
+    for (const path of ['api/v1/session/init_page', 'api/v1/wifi/1/SSIDEnable']) {
+      // A page this firmware lacks is skipped; a box that does not answer
+      // (or a session that ended) stops the restart here.
+      const doc = await this.page(path).catch((err) => {
+        if (err instanceof BoxError && err.kind === ERROR_KINDS.PROTOCOL) {
+          return null;
+        }
+        throw err;
+      });
+      if (typeof doc?.token === 'string' && doc.token) {
+        return doc.token;
+      }
+    }
+    return null;
   }
 }

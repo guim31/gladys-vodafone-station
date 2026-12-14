@@ -89,8 +89,9 @@ export function technicolorUptime(raw) {
 
 /**
  * The Internet state of a Sercomm station: up while it has an Internet
- * address, on the line (inter_ip_address, wan_ip4_addr) or on the Vodafone
- * Internet Key backup (vf_internet_key_ip_addr). Unknown when the page has
+ * address, on the line (inter_ip_address, wan_ip4_addr, a global
+ * inter_ipv6_link_global_address) or on the Vodafone Internet Key backup
+ * (vf_internet_key_ip_addr). Unknown when the page has
  * none of these fields.
  */
 export function sercommInternet(page) {
@@ -99,7 +100,9 @@ export function sercommInternet(page) {
   if (present.length === 0) {
     return null;
   }
-  return present.some((key) => ipv4(page[key]) !== null);
+  // An IPv6-only line (DS-Lite) has a global IPv6 address and no IPv4 one.
+  const ipv6 = text(page.inter_ipv6_link_global_address, 60);
+  return present.some((key) => ipv4(page[key]) !== null) || Boolean(ipv6 && /^[23]/.test(ipv6));
 }
 
 const UP = /^(up|true|1|operational|online|connected|ok|enabled?)$/i;

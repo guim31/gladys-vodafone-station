@@ -300,4 +300,9 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - **Fixtures** : celle de HA (`get_sensor_data.json`, Sercomm RHG3006) répartie entre `user_data` et
   `statussupportstatus`, anonymisée ; les listes d'appareils Sercomm et les réponses Technicolor sont
   reconstruites d'après le code d'aiovodafone et de vodafone-station-cli, pas capturées.
+- **Relecture du 14/12** : un port HTTPS filtré (timeout) bascule sur HTTP comme aiovodafone ; le
+  redémarrage lit d'abord une page de session (jamais envoyé à une box muette ni sur une session
+  morte) et ne vaut succès sur coupure que si la socket était connectée (`afterConnect`) ; après un
+  timeout, les cookies sont gardés, et sur Technicolor la reconnexion ferme d'abord notre propre
+  session (sinon la box la prend pour celle d'un autre : `MSG_LOGIN_150`).
 - Pas de `countries` (box vendue dans plusieurs pays), donc `gladys_version >=5.1.0`.

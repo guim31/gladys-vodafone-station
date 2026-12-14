@@ -73,12 +73,23 @@ export function httpRequest(url, { method = 'GET', body, headers = {}, timeoutMs
         response.on('error', reject);
       },
     );
+    // Whether the socket reached the box: a failure after it means the request
+    // may have been received (a restart), a failure before it means not.
+    let connected = false;
+    request.on('socket', (socket) => {
+      socket.once(secure ? 'secureConnect' : 'connect', () => {
+        connected = true;
+      });
+    });
     request.on('timeout', () => {
       const error = new Error(`Timed out after ${timeoutMs} ms`);
       error.code = 'ETIMEDOUT';
       request.destroy(error);
     });
-    request.on('error', reject);
+    request.on('error', (error) => {
+      error.afterConnect = connected;
+      reject(error);
+    });
     request.end(payload ?? undefined);
   });
 }

@@ -45,9 +45,10 @@ const sercommProof = (value, key) => hmacHex(key, hmacHex('$1$SERCOMM$', value))
 const pbkdf = (value, salt) =>
   pbkdf2Sync(value, salt, 1000, 32, 'sha256').toString('hex').slice(0, 32);
 
-const socketError = (code) => {
+const socketError = (code, afterConnect = false) => {
   const error = new Error(`connect ${code}`);
   error.code = code;
+  error.afterConnect = afterConnect;
   return error;
 };
 
@@ -130,6 +131,8 @@ export class FakeStation {
    * @param {boolean} [options.plainUser] Sercomm wants the user name in clear
    * @param {'https'|'http'} [options.scheme] the only scheme served
    * @param {boolean} [options.withSupportPage] Sercomm statussupportstatus.json exists
+   * @param {boolean} [options.httpsTimeout] HTTPS filtered (times out) instead of refused
+   * @param {boolean} [options.htmlWhenExpired] Sercomm: the login page (200) instead of a 302
    */
   constructor({
     variant = 'sercomm',
@@ -139,7 +142,14 @@ export class FakeStation {
     plainUser = false,
     scheme = 'https',
     withSupportPage = true,
+    httpsTimeout = false,
+    htmlWhenExpired = false,
   } = {}) {
+    this.httpsTimeout = httpsTimeout;
+    this.htmlWhenExpired = htmlWhenExpired;
+    // The next requests that hang (time out after the socket connected).
+    this.hang = 0;
+    this.resetDone = false;
     this.variant = variant;
     this.username = username;
     this.password = password;
@@ -231,7 +241,14 @@ export class FakeStation {
       throw socketError('ECONNREFUSED');
     }
     if (scheme !== this.scheme) {
+      if (scheme === 'https' && this.httpsTimeout) {
+        throw socketError('ETIMEDOUT');
+      }
       throw socketError(scheme === 'https' ? 'EPROTO' : 'ECONNREFUSED');
+    }
+    if (this.hang > 0) {
+      this.hang -= 1;
+      throw socketError('ETIMEDOUT', true);
     }
     const path = target.pathname;
     const query = target.searchParams;
@@ -253,6 +270,7 @@ export class FakeStation {
     if (method === 'GET' && path === '/login.html') {
       this.counter += 1;
       this.csrf = `csrf${this.counter}abc`;
+      this.resetDone = false;
       return reply(
         200,
         `<html><head><script type="text/javascript">var csrf_token = '${this.csrf}';</script>` +
@@ -267,6 +285,7 @@ export class FakeStation {
       ]);
     }
     if (method === 'POST' && path === '/data/reset.json') {
+      this.resetDone = csrfOk;
       return page('1');
     }
     if (method === 'GET' && path === '/data/login.json') {
@@ -275,7 +294,7 @@ export class FakeStation {
       return page([{ challenge: this.challenge }]);
     }
     if (method === 'POST' && path === '/data/login.json') {
-      if (!csrfOk || cookies.get('login_uid') !== '1') {
+      if (!csrfOk || cookies.get('login_uid') !== '1' || !this.resetDone) {
         return page('0');
       }
       if (this.busy) {
@@ -294,7 +313,9 @@ export class FakeStation {
       return reply(404, '<html>Not Found</html>');
     }
     if (!this.sercommSession(cookies) || !csrfOk) {
-      return reply(302, '', { location: '/login.html' });
+      return this.htmlWhenExpired
+        ? reply(200, "<html><script>var csrf_token = 'x';</script>login</html>")
+        : reply(302, '', { location: '/login.html' });
     }
     if (method === 'GET' && path === '/data/overview.json') {
       const line = (host) =>
@@ -325,7 +346,7 @@ export class FakeStation {
         this.expire();
         if (this.restartGoesDown) {
           this.down = true;
-          throw socketError('ECONNRESET');
+          throw socketError('ECONNRESET', true);
         }
       }
       return page('1');
@@ -352,7 +373,8 @@ export class FakeStation {
     }
     if (method === 'POST' && path === '/api/v1/session/login') {
       if (fields.password === 'seeksalthash') {
-        if (this.busy) {
+        // One session at a time: an open one, ours or not, makes the box busy.
+        if (this.busy || this.session !== null) {
           return jsonReply(200, { error: 'error', message: 'MSG_LOGIN_150' });
         }
         if (fields.username !== this.username) {
@@ -425,7 +447,7 @@ export class FakeStation {
       this.expire();
       if (this.restartGoesDown) {
         this.down = true;
-        throw socketError('ECONNRESET');
+        throw socketError('ECONNRESET', true);
       }
       return jsonReply(200, { error: 'ok', message: 'restart' });
     }

@@ -82,7 +82,7 @@ test('Sercomm: detected, logged in with the hashed user name, read', async () =>
   // Every request carries the cache-buster and the token.
   const data = station.calls.filter((call) => call.path.startsWith('/data/overview'));
   assert.equal(data[0].query.csrf_token, station.csrf);
-  assert.equal(data[0].query._, '1764583200000');
+  assert.equal(data[0].query._, '1764583200', 'in seconds, as aiovodafone');
   // The session is kept.
   await c.read();
   assert.equal(station.logins, 1);
@@ -197,4 +197,57 @@ test('the password, its proofs and the session never appear in an error', async 
   assert.ok(!err.message.includes(PASSWORD));
   assert.ok(!err.message.includes(sercommHash(PASSWORD, 'a1b2c3d4e5f60718')));
   assert.ok(!/csrf|sess/.test(err.message));
+});
+
+test('a filtered HTTPS port (time out) falls back to HTTP', async () => {
+  const station = new FakeStation({ password: PASSWORD, scheme: 'http', httpsTimeout: true });
+  const c = client(station);
+  await c.read();
+  assert.equal(c.scheme, 'http');
+});
+
+test('Sercomm: a session ended with an HTML page is renewed, for a reading and a restart', async () => {
+  const station = new FakeStation({ password: PASSWORD, htmlWhenExpired: true });
+  station.restartGoesDown = false;
+  const c = client(station);
+  await c.read();
+  station.expire();
+  await c.read();
+  assert.equal(station.logins, 2);
+  station.expire();
+  await c.restart();
+  assert.equal(station.restarts, 1, 'the restart was sent once the session renewed');
+  assert.equal(station.logins, 3);
+});
+
+for (const variant of ['sercomm', 'technicolor']) {
+  test(`${variant}: a restart to a box that hangs is red, never sent blind`, async () => {
+    const station = new FakeStation({ variant, password: PASSWORD });
+    const c = client(station);
+    await c.read();
+    station.hang = 1; // the session check times out
+    await assert.rejects(c.restart(), (err) => err.kind === ERROR_KINDS.UNREACHABLE);
+    assert.equal(station.restarts, 0);
+    station.down = true;
+    await assert.rejects(c.restart(), (err) => err.kind === ERROR_KINDS.UNREACHABLE);
+    assert.equal(station.restarts, 0);
+  });
+}
+
+test('Technicolor: our own session left open by a timeout is closed, not taken for someone else', async () => {
+  const station = new FakeStation({ variant: 'technicolor', password: PASSWORD });
+  const c = client(station);
+  await c.read();
+  station.hang = 1;
+  await assert.rejects(c.read(), (err) => err.kind === ERROR_KINDS.UNREACHABLE);
+  // The box still holds our session; another login would be "busy".
+  await c.read();
+  assert.equal(station.logins, 1, 'the kept session still works');
+  // A session ended on the box but kept by the client: logged out, then in.
+  c.loggedIn = false;
+  await c.read();
+  assert.equal(station.logins, 2);
+  const busy = new FakeStation({ variant: 'technicolor', password: PASSWORD });
+  await client(busy).read();
+  await assert.rejects(client(busy).read(), (err) => err.kind === ERROR_KINDS.BUSY);
 });
