@@ -70,7 +70,11 @@ export function httpRequest(url, { method = 'GET', body, headers = {}, timeoutMs
             body: Buffer.concat(chunks).toString('utf8'),
           }),
         );
-        response.on('error', reject);
+        response.on('error', (error) => {
+          // Cut in the middle of the answer: the request had reached the box.
+          error.afterConnect = true;
+          reject(error);
+        });
       },
     );
     // Whether the socket reached the box: a failure after it means the request
