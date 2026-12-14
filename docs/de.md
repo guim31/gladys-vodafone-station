@@ -1,0 +1,162 @@
+# Vodafone Station
+
+Verfolge deine **Vodafone Station** in Gladys Assistant: wer zu Hause ist, den Internetstatus, die
+verbundenen Geräte, eine Meldung, wenn ein nie gesehenes Gerät deinem Netzwerk beitritt, und den
+Neustart der Box aus einer Szene. Alles bleibt in deinem lokalen Netzwerk: Die Integration liest die
+Weboberfläche der Box, wie dein Browser, ohne Cloud.
+
+Ohne die Hardware entwickelt: Rückmeldungen sind willkommen, in
+[den Issues des Projekts](https://github.com/guim31/gladys-vodafone-station/issues). Diese
+Integration ist nicht mit Vodafone verbunden.
+
+## Überblick
+
+- **Anwesenheit**: Jedes Gerät, das du auswählst (ein Handy, ein Laptop, ein NAS am Kabel), wird
+  ein Anwesenheitssensor, anwesend, solange die Vodafone Station es als verbunden zeigt, im WLAN
+  oder am Kabel.
+- **Die Box**: Internet verbunden, wie lange die Box schon läuft, die verbundenen Geräte, die
+  Firmware.
+- **Neue Geräte**: ein Szenenauslöser, wenn die Box ein Gerät listet, das sie bisher nicht kannte.
+- **Szenen**: Ein verfolgtes Gerät ist angekommen oder gegangen, ein neues Gerät, Internet
+  ausgefallen und wiederhergestellt; eine Aktion, die die Box sofort abfragt, und eine, die sie
+  neu startet.
+- **Widgets**: die Vodafone Station und die Geräte zu Hause.
+
+## Voraussetzungen
+
+- Eine **Vodafone Station** mit **Sercomm**-Weboberfläche (Vodafone Station Revolution, Power
+  Station, Wi-Fi 6 Station, an DSL oder Glasfaser, vor allem in Italien, Spanien und Portugal) oder
+  **Technicolor**-Weboberfläche (die Kabel-Stationen, wie die CGA4233 in Deutschland). Die UltraHub
+  und die Homeware-Stationen werden noch nicht unterstützt.
+- **Benutzername** und **Passwort** der Weboberfläche, oft auf dem Aufkleber der Box.
+- Gladys Assistant 5.1 oder neuer, im selben lokalen Netzwerk wie die Box.
+
+## Konfiguration
+
+- **Adresse der Vodafone Station**: `192.168.1.1` (Standard), `192.168.0.1` bei den
+  Kabel-Stationen, oder die Adresse deiner Box, bei Bedarf mit `:port`. Zuerst wird HTTPS versucht
+  (mit dem selbstsignierten Zertifikat der Box, akzeptiert, wie es auch deinem Browser gesagt wird),
+  dann HTTP. Gib `https://` oder `http://` ein, um eines zu erzwingen.
+- **Benutzername**: `admin` bei den meisten Stationen (Standard), `vodafone` bei manchen.
+- **Passwort**: das Passwort der Weboberfläche. Jede Abfrage braucht es.
+- **Weboberfläche**: Automatisch (Standard), Sercomm oder Technicolor. Automatisch fragt die Box,
+  welche sie hat.
+- **Aktualisierungsintervall**: 30 Sekunden bis 5 Minuten (standardmäßig 1 Minute).
+- **Abwesenheitsverzögerung (Minuten)**: Ein nicht mehr gesehenes Gerät gilt erst nach dieser
+  Verzögerung als abwesend (standardmäßig 5 Minuten, 0 bis 60).
+- **Sprache der Namen**: Sprache der Geräte- und Funktionsnamen (standardmäßig Französisch),
+  festgelegt, wenn ein Gerät zu Gladys hinzugefügt wird.
+
+## Geräte
+
+Öffne den Tab **Entdecken** der Integration: Zuerst kommt die Vodafone Station, dann die Geräte, die
+sie kennt, verfolgte zuerst, dann die mit Namen, dann die zuletzt gesehenen (höchstens 250).
+
+### Die Vodafone Station
+
+Nach ihrem Modell benannt („Vodafone Station (RHG3006)“), mit den Funktionen, die die Box liefert:
+
+| Funktion           | Bedeutung                                   |
+| ------------------ | ------------------------------------------- |
+| Internet verbunden | 1, solange die Box online ist               |
+| Box läuft seit     | Stunden seit dem Start der Box              |
+| Verbundene Geräte  | mit der Box verbundene Geräte (WLAN, Kabel) |
+| Firmware-Version   | die Softwareversion der Box                 |
+
+Bei einer Sercomm-Station ist Internet verbunden, solange die Box eine Internetadresse hat (an der
+Leitung oder am Vodafone Internet Key als Ersatz). Bei einer Technicolor folgt es dem WAN-Status,
+den die Box liefert. Keine Funktion ist steuerbar.
+
+### Netzwerkgeräte (Anwesenheit)
+
+Jedes hinzugefügte Gerät bekommt eine Funktion, **Anwesenheit**: 1, solange die Vodafone Station es
+als verbunden zeigt, 0, sobald es während der Abwesenheitsverzögerung nicht gesehen wurde. Ein
+schlafendes Handy verlässt das WLAN für ein paar Minuten: Behalte eine Verzögerung von ein paar
+Minuten. Wenn die Box nicht gelesen werden kann, ändern sich die Anwesenheiten nicht.
+
+## Widgets
+
+- **Vodafone Station**: verbundene Geräte, der Internetstatus, die Laufzeit seit dem Start der Box
+  und die Firmware. Einstellungen: Verbundene Geräte anzeigen, Laufzeit und Firmware anzeigen. Es
+  gibt keinen Neustart-Knopf: Ein Tippen auf einem Dashboard darf das Internet zu Hause nicht
+  trennen.
+- **Geräte zu Hause**: die verfolgten Geräte mit dem Namen, den du ihnen in Gladys gegeben hast,
+  anwesende zuerst, und seit wann ein abwesendes Gerät weg ist. Einstellung: alle verfolgten Geräte
+  oder nur anwesende.
+
+## Szenenauslöser
+
+- **Ein verfolgtes Gerät ist angekommen**: Eines der zu Gladys hinzugefügten Geräte ist wieder
+  verbunden. Variablen: Gerät, Gerätename, MAC-Adresse, IP-Adresse.
+- **Ein verfolgtes Gerät ist gegangen**: Eines der zu Gladys hinzugefügten Geräte wurde während der
+  Abwesenheitsverzögerung nicht gesehen. Gleiche Variablen.
+- **Ein neues Gerät ist im Netzwerk**: Die Box listet ein Gerät, das sie seit dem Start der
+  Integration nicht gelistet hat (ein Besuch, ein unbekanntes Gerät). Variablen: Gerätename,
+  MAC-Adresse, IP-Adresse.
+- **Internet ausgefallen**: Die Vodafone Station geht offline.
+- **Internet wiederhergestellt**: Die Vodafone Station ist wieder online. Variable: Dauer des
+  Ausfalls (Minuten).
+
+Bei der ersten Abfrage nach einem Start wird kein Ereignis ausgelöst, nur bei einer Änderung.
+
+## Szenenaktionen
+
+- **Vodafone Station jetzt abfragen**: fragt die Box sofort ab und gibt den nächsten Schritten der
+  Szene drei Werte: Internet verbunden (ja oder nein), Verbundene Geräte, Anwesende verfolgte
+  Geräte. Eine Box, die nicht antwortet, wird rot angezeigt.
+- **Vodafone Station neu starten**: startet die Box neu. Internet, WLAN und Telefon sind ein paar
+  Minuten unterbrochen. Eine Ablehnung wird rot angezeigt.
+
+## Konfigurationsaktionen
+
+- **Verbindung testen**: meldet sich erneut an der Vodafone Station an, liest sie und zeigt dann
+  das Modell, die Weboberfläche, die Firmware, Internet und die Anzahl der Geräte. Ein Fehler wird
+  rot mit seinem Grund angezeigt.
+
+## Szenenbeispiele
+
+- „Wenn **Ein verfolgtes Gerät ist gegangen** und niemand anwesend ist, schalte die Lichter aus.“
+- „Wenn **Ein neues Gerät ist im Netzwerk**, schick mir seinen Namen und seine MAC-Adresse.“
+- „Wenn **Internet ausgefallen**, warte 15 Minuten, dann **Vodafone Station jetzt abfragen**: Wenn
+  Internet immer noch nicht verbunden ist, **Vodafone Station neu starten**.“
+
+## Netzwerknutzung
+
+Die Integration spricht mit der Weboberfläche der Box, wie dein Browser. Die Integration meldet sich einmal an
+(mit dem Passwort so gehasht, wie es die Weboberfläche tut, nie im Klartext gesendet), behält die
+Sitzung zwischen zwei Abfragen und meldet sich neu an, wenn die Box sie beendet. Jede Abfrage holt
+zwei oder drei kleine Seiten: die Geräte und den Status der Box. Nach einem abgelehnten Passwort
+wartet sie eine Stunde, bevor sie es erneut versucht: Die Box kann Anmeldungen nach ein paar
+falschen Passwörtern sperren. Nichts geht ins Internet.
+
+Die Vodafone Station erlaubt **nur eine Sitzung gleichzeitig** auf ihrer Weboberfläche. Wenn du
+dich mit deinem Browser anmeldest, sieht die Integration die Box belegt, wartet ein paar Minuten und
+versucht es erneut; sie meldet dich nie ab. Wenn dein Browser sagt, dass schon jemand angemeldet
+ist, versuch es ein paar Minuten später erneut oder wähle ein längeres Aktualisierungsintervall.
+
+## Fehlerbehebung
+
+- **Die Vodafone Station antwortet unter dieser Adresse nicht**: Prüfe die Adresse (`192.168.1.1`
+  oder `192.168.0.1` bei einer Kabel-Station).
+- **Keine Weboberfläche einer Vodafone Station (Sercomm oder Technicolor) unter dieser Adresse**:
+  Dort antwortet ein anderes Gerät, oder deine Station hat eine andere Weboberfläche (UltraHub,
+  Homeware), noch nicht unterstützt. Wenn du Sercomm oder Technicolor gewählt hast, versuch
+  Automatisch.
+- **Benutzername oder Passwort von der Vodafone Station abgelehnt**: Prüfe sie in der
+  Weboberfläche. Nach einer Ablehnung wartet die Integration eine Stunde, bevor sie es erneut
+  versucht; die Konfiguration speichern oder „Verbindung testen“ versucht es sofort.
+- **Jemand ist in der Weboberfläche angemeldet**: Melde dich im Browser von der Weboberfläche ab;
+  die Integration versucht es ein paar Minuten später erneut.
+
+`LOG_LEVEL=debug` zeigt jede Abfrage in den Protokollen der Integration; nie das Passwort.
+
+## Grenzen
+
+- Ohne die Hardware entwickelt und getestet, gegen eine Simulation beider Weboberflächen, gebaut
+  nach der Bibliothek aiovodafone (im README genannt): an einer echten Box zu bestätigen.
+- Der Internetstatus einer Technicolor-Station hängt vom WAN-Status ab, den ihre Firmware liefert:
+  Ein Wert, den die Integration nicht versteht, lässt die Funktion weg.
+- Die Anwesenheit folgt der Geräteliste der Box: Ein Handy mit zufälliger MAC-Adresse pro Netzwerk
+  erscheint unter dieser Adresse.
+- Kein WLAN-Schalter, kein Telefon, keine DOCSIS-Werte; UltraHub und Homeware-Stationen nicht
+  unterstützt.

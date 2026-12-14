@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-vodafone-station",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Vodafone Station (presence, Internet state, restart) for Gladys Assistant",
   "type": "module",
   "main": "index.js",
   "scripts": {

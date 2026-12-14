@@ -1,67 +1,165 @@
-# Template de démonstration
+# Vodafone Station
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez votre **Vodafone Station** dans Gladys Assistant : qui est à la maison, l'état d'Internet,
+les appareils connectés, une alerte quand un appareil jamais vu rejoint votre réseau, et le
+redémarrage de la box depuis une scène. Tout reste sur votre réseau local : l'intégration lit
+l'interface web de la box, comme votre navigateur, sans aucun cloud.
 
-## Ce que vous obtenez
+Développée sans le matériel : vos retours sont bienvenus, sur
+[les issues du projet](https://github.com/guim31/gladys-vodafone-station/issues). Cette intégration
+n'est pas affiliée à Vodafone.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Présentation
+
+- **Présence** : chaque appareil que vous choisissez (un téléphone, un portable, un NAS en câble)
+  devient un capteur de présence, présent tant que la Vodafone Station le voit connecté, en Wi-Fi
+  ou par câble.
+- **La box** : Internet connecté, depuis combien de temps la box est allumée, les appareils
+  connectés, le firmware.
+- **Nouveaux appareils** : un déclencheur de scène quand la box liste un appareil qu'elle ne listait
+  pas encore.
+- **Scènes** : un appareil suivi est arrivé ou parti, un nouvel appareil, Internet coupé et rétabli ;
+  une action qui lit la box tout de suite, et une qui la redémarre.
+- **Widgets** : la Vodafone Station, et les appareils présents.
+
+## Prérequis
+
+- Une **Vodafone Station** à interface web **Sercomm** (Vodafone Station Revolution, Power Station,
+  Wi-Fi 6 Station, en DSL ou fibre, surtout en Italie, en Espagne et au Portugal) ou **Technicolor**
+  (les stations câble, comme la CGA4233 en Allemagne). L'UltraHub et les stations Homeware ne sont
+  pas encore prises en charge.
+- Le **nom d'utilisateur** et le **mot de passe** de l'interface web, souvent sur l'étiquette de la
+  box.
+- Gladys Assistant 5.1 ou plus récent, sur le même réseau local que la box.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresse de la Vodafone Station** : `192.168.1.1` (par défaut), `192.168.0.1` sur les stations
+  câble, ou l'adresse de votre box, avec `:port` si besoin. HTTPS est essayé d'abord (avec le
+  certificat autosigné de la box, accepté comme on le demande à votre navigateur), puis HTTP. Tapez
+  `https://` ou `http://` pour en imposer un.
+- **Nom d'utilisateur** : `admin` sur la plupart des stations (par défaut), `vodafone` sur
+  certaines.
+- **Mot de passe** : le mot de passe de l'interface web. Chaque lecture en a besoin.
+- **Interface web** : Automatique (par défaut), Sercomm ou Technicolor. Automatique demande à la box
+  laquelle elle est.
+- **Intervalle de rafraîchissement** : de 30 secondes à 5 minutes (1 minute par défaut).
+- **Délai de départ (minutes)** : un appareil qui n'est plus vu ne compte comme absent qu'après ce
+  délai (5 minutes par défaut, de 0 à 60).
+- **Langue des noms** : langue des noms d'appareils et de fonctionnalités (français par défaut),
+  fixés quand un appareil est ajouté à Gladys.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Appareils
 
-## Actions
+Ouvrez l'onglet **Découverte** de l'intégration : la Vodafone Station vient d'abord, puis les
+appareils qu'elle connaît, les suivis d'abord, puis ceux qui ont un nom, puis les plus récemment vus
+(250 au plus).
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+### La Vodafone Station
 
-## Scènes
+Nommée d'après son modèle (« Vodafone Station (RHG3006) »), avec les fonctionnalités que la box
+expose :
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+| Fonctionnalité      | Signification                               |
+| ------------------- | ------------------------------------------- |
+| Internet connecté   | 1 tant que la box est en ligne              |
+| Box allumée depuis  | heures depuis le démarrage de la box        |
+| Appareils connectés | appareils connectés à la box (Wi-Fi, câble) |
+| Version du firmware | la version logicielle de la box             |
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Sur une station Sercomm, Internet est connecté tant que la box a une adresse Internet (sur la ligne
+ou sur la clé Internet Vodafone de secours). Sur une Technicolor, il suit l'état WAN que donne la
+box. Aucune fonctionnalité n'est pilotable.
 
-## Tableau de bord
+### Appareils du réseau (présence)
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Chaque appareil ajouté reçoit une fonctionnalité, **Présence** : 1 tant que la Vodafone Station le
+voit connecté, 0 une fois qu'il n'a pas été vu pendant le délai de départ. Un téléphone en veille
+quitte le Wi-Fi quelques minutes : gardez un délai de quelques minutes. Quand la box ne peut pas
+être lue, les présences ne changent pas.
+
+## Widgets
+
+- **Vodafone Station** : appareils connectés, l'état d'Internet, la durée depuis le démarrage de la
+  box et le firmware. Réglages : Afficher les appareils connectés, Afficher durée et firmware. Pas
+  de bouton de redémarrage : un appui sur un tableau de bord ne doit pas couper Internet à la
+  maison.
+- **Appareils présents** : les appareils suivis avec le nom que vous leur avez donné dans Gladys,
+  présents d'abord, et depuis quand un appareil absent est parti. Réglage : tous les appareils
+  suivis, ou seulement les présents.
+
+## Déclencheurs de scène
+
+- **Un appareil suivi est arrivé** : un des appareils ajoutés à Gladys est de nouveau connecté.
+  Variables : appareil, nom de l'appareil, adresse MAC, adresse IP.
+- **Un appareil suivi est parti** : un des appareils ajoutés à Gladys n'a pas été vu pendant le
+  délai de départ. Mêmes variables.
+- **Un nouvel appareil a rejoint le réseau** : la box liste un appareil qu'elle ne listait pas
+  depuis le démarrage de l'intégration (un visiteur, un appareil inconnu). Variables : nom de
+  l'appareil, adresse MAC, adresse IP.
+- **Internet coupé** : la Vodafone Station perd sa connexion Internet.
+- **Internet rétabli** : la Vodafone Station est de nouveau en ligne. Variable : durée de la coupure
+  (minutes).
+
+Aucun événement au premier relevé après un démarrage, seulement sur un changement.
+
+## Actions de scène
+
+- **Lire la Vodafone Station maintenant** : lit la box tout de suite et donne aux étapes suivantes de
+  la scène trois valeurs : Internet connecté (oui ou non), Appareils connectés, Appareils suivis
+  présents. Une box qui ne répond pas s'affiche en rouge.
+- **Redémarrer la Vodafone Station** : redémarre la box. Internet, Wi-Fi et téléphone sont coupés
+  quelques minutes. Un refus s'affiche en rouge.
+
+## Actions de configuration
+
+- **Tester la connexion** : se reconnecte à la Vodafone Station et la lit, puis affiche le modèle,
+  l'interface web, le firmware, Internet et le nombre d'appareils. Un échec s'affiche en rouge avec
+  sa raison.
+
+## Exemples de scènes
+
+- « Quand **Un appareil suivi est parti** et que personne n'est présent, éteindre les lumières. »
+- « Quand **Un nouvel appareil a rejoint le réseau**, m'envoyer son nom et son adresse MAC. »
+- « Quand **Internet coupé**, attendre 15 minutes, puis **Lire la Vodafone Station maintenant** : si
+  Internet n'est toujours pas connecté, **Redémarrer la Vodafone Station**. »
+
+## Utilisation du réseau
+
+L'intégration parle à l'interface web de la box, comme votre navigateur. Elle se connecte une fois
+(avec le mot de passe haché comme le fait l'interface web, jamais envoyé en clair), garde la
+session entre deux lectures et se reconnecte quand la box la ferme. Chaque lecture demande deux ou
+trois petites pages : les appareils et l'état de la box. Après un mot de passe refusé, elle attend
+une heure avant de réessayer : la box peut bloquer les connexions après quelques mauvais mots de
+passe. Rien ne part sur Internet.
+
+La Vodafone Station n'accepte **qu'une session à la fois** sur son interface web. Quand vous vous y
+connectez avec votre navigateur, l'intégration voit la box occupée, attend quelques minutes et
+réessaie ; elle ne vous déconnecte jamais. Si votre navigateur dit que quelqu'un est déjà connecté,
+réessayez quelques minutes plus tard, ou choisissez un intervalle de rafraîchissement plus long.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **La Vodafone Station ne répond pas à cette adresse** : vérifiez l'adresse (`192.168.1.1`, ou
+  `192.168.0.1` sur une station câble).
+- **Pas d'interface web de Vodafone Station (Sercomm ou Technicolor) à cette adresse** : un autre
+  appareil y répond, ou votre station a une autre interface web (UltraHub, Homeware), pas encore
+  prise en charge. Si vous avez choisi Sercomm ou Technicolor, essayez Automatique.
+- **Nom d'utilisateur ou mot de passe refusé par la Vodafone Station** : vérifiez-les dans
+  l'interface web. Après un refus, l'intégration attend une heure avant de réessayer ; enregistrer
+  la configuration ou « Tester la connexion » réessaie tout de suite.
+- **Quelqu'un est connecté à l'interface web** : déconnectez-vous de l'interface web dans votre
+  navigateur ; l'intégration réessaie quelques minutes plus tard.
+
+`LOG_LEVEL=debug` affiche chaque lecture dans les logs de l'intégration ; jamais le mot de passe.
+
+## Limites
+
+- Développée et testée sans le matériel, contre une simulation des deux interfaces web construite
+  d'après la bibliothèque aiovodafone (créditée dans le README) : à confirmer sur une vraie box.
+- L'état d'Internet d'une station Technicolor dépend de l'état WAN que donne son firmware : une
+  valeur que l'intégration ne comprend pas laisse la fonctionnalité de côté.
+- La présence suit la liste des appareils de la box : un téléphone qui change d'adresse MAC à chaque
+  réseau apparaît sous cette adresse.
+- Pas d'interrupteur Wi-Fi, pas de téléphone, pas de chiffres DOCSIS ; UltraHub et stations Homeware
+  non prises en charge.

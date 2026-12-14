@@ -1,0 +1,6 @@
+{
+  "wifi_user": "on|smartphone|phone|AA:AA:AA:AA:AA:01|192.0.2.21||2.4G;off|laptop|laptop|AA:AA:AA:AA:AA:02|192.0.2.22||5G;on|tablet|tablet|AA:AA:AA:AA:AA:03|192.0.2.23||5G;",
+  "wifi_guest": "on|smartphone|visitor-phone|AA:AA:AA:AA:AA:05|192.0.2.141||2.4G;",
+  "ethernet": "pc|nas|AA:AA:AA:AA:AA:04|192.0.2.24;tv|living-room-tv|AA:AA:AA:AA:AA:06|192.0.2.25;",
+  "sys_date_time": "01.12.2026 | 10:00 am"
+}

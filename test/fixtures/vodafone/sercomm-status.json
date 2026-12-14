@@ -1,0 +1,182 @@
+[
+  {
+    "inter_ip_address": "198.51.100.7"
+  },
+  {
+    "inter_gateway": "198.51.100.1"
+  },
+  {
+    "inter_primary_dns": "198.51.100.53"
+  },
+  {
+    "inter_secondary_dns": "198.51.100.54"
+  },
+  {
+    "inter_firewall": "601036"
+  },
+  {
+    "inter_wan_ip_address": "198.51.100.7"
+  },
+  {
+    "inter_ipv6_link_local_address": ""
+  },
+  {
+    "inter_ipv6_link_global_address": ""
+  },
+  {
+    "inter_ipv6_gateway": ""
+  },
+  {
+    "inter_ipv6_prefix_delegation": ""
+  },
+  {
+    "inter_ipv6_dns_address1": ""
+  },
+  {
+    "inter_ipv6_dns_address2": ""
+  },
+  {
+    "lan_ip_network": "192.0.2.1/24"
+  },
+  {
+    "lan_default_gateway": "192.0.2.1"
+  },
+  {
+    "lan_subnet_address_subnet1": ""
+  },
+  {
+    "lan_mac_address": "11:22:33:44:55:66"
+  },
+  {
+    "lan_dhcp_server": "601036"
+  },
+  {
+    "lan_dhcpv6_server": "601036"
+  },
+  {
+    "lan_router_advertisement": "601036"
+  },
+  {
+    "lan_ipv6_default_gateway": "fe80::1"
+  },
+  {
+    "lan_port1_switch_mode": "1301722"
+  },
+  {
+    "lan_port2_switch_mode": "1301722"
+  },
+  {
+    "lan_port3_switch_mode": "1301722"
+  },
+  {
+    "lan_port4_switch_mode": "1301722"
+  },
+  {
+    "lan_port1_switch_speed": "10"
+  },
+  {
+    "lan_port2_switch_speed": "100"
+  },
+  {
+    "lan_port3_switch_speed": "1000"
+  },
+  {
+    "lan_port4_switch_speed": "1000"
+  },
+  {
+    "lan_port1_switch_status": "1301724"
+  },
+  {
+    "lan_port2_switch_status": "1301724"
+  },
+  {
+    "lan_port3_switch_status": "1301724"
+  },
+  {
+    "lan_port4_switch_status": "1301724"
+  },
+  {
+    "wifi_status": "601036"
+  },
+  {
+    "wifi_name": "Wifi-Main-Network"
+  },
+  {
+    "wifi_mac_address": "AA:BB:CC:DD:EE:FF"
+  },
+  {
+    "wifi_security": "401027"
+  },
+  {
+    "wifi_channel": "8"
+  },
+  {
+    "wifi_bandwidth": "573"
+  },
+  {
+    "guest_wifi_status": "601037"
+  },
+  {
+    "guest_wifi_name": "Wifi-Guest"
+  },
+  {
+    "guest_wifi_mac_addr": "AA:BB:CC:DD:EE:01"
+  },
+  {
+    "guest_wifi_security": "401027"
+  },
+  {
+    "guest_wifi_channel": "N/A"
+  },
+  {
+    "guest_wifi_ip": "192.0.2.129"
+  },
+  {
+    "guest_wifi_subnet_addr": "255.255.255.0"
+  },
+  {
+    "guest_wifi_dhcp_server": "192.0.2.129"
+  },
+  {
+    "wifi_status_5g": "601036"
+  },
+  {
+    "wifi_name_5g": "Wifi-Main-Network"
+  },
+  {
+    "wifi_mac_address_5g": "AA:BB:CC:DD:EE:02"
+  },
+  {
+    "wifi_security_5g": "401027"
+  },
+  {
+    "wifi_channel_5g": "36"
+  },
+  {
+    "wifi_bandwidth_5g": "4803"
+  },
+  {
+    "guest_wifi_status_5g": "601037"
+  },
+  {
+    "guest_wifi_name_5g": "Wifi-Guest"
+  },
+  {
+    "guest_wifi_mac_addr_5g": "AA:BB:CC:DD:EE:03"
+  },
+  {
+    "guest_wifi_channel_5g": "N/A"
+  },
+  {
+    "guest_wifi_security_5g": "401027"
+  },
+  {
+    "guest_wifi_ip_5g": "192.0.2.129"
+  },
+  {
+    "guest_wifi_subnet_addr_5g": "255.255.255.0"
+  },
+  {
+    "guest_wifi_dhcp_server_5g": "192.0.2.129"
+  }
+]
