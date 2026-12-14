@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - Vodafone Station (Sercomm or Technicolor web interface), detected
@@ -22,3 +24,6 @@ the notes of the version's GitHub Release.
 - Scene actions: read the Vodafone Station now, restart the Vodafone Station.
 - Widgets: the Vodafone Station, and the devices at home.
 - "Test the connection" action; English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-vodafone-station/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-vodafone-station/releases/tag/v1.0.0
